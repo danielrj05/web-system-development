@@ -1,0 +1,25 @@
+{
+  "name": "books-api",
+  "version": "1.0.0",
+  "description": "Module 06 exercise: the books REST API stored in PostgreSQL",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env index.js",
+    "dev": "node --watch --env-file=.env index.js",
+    "seed": "node --env-file=.env db/populatedb.js",
+    "lint": "eslint ."
+  },
+  "author": "Daniel Rodríguez Jurado & Gonzalo Jiménez Torres",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0"
+  }
+}
