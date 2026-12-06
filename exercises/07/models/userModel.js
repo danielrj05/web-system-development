@@ -1,12 +1,4 @@
-import bcrypt from 'bcrypt';
-
-let users = [
-  {
-    id: 1,
-    username: 'demo',
-    passwordHash: await bcrypt.hash('Demo1234', 10),
-  },
-];
+let users = [];
 
 function generateId() {
   const maxId = users.length > 0 ? Math.max(...users.map((u) => u.id)) : 0;
