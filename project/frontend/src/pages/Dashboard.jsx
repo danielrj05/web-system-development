@@ -45,6 +45,7 @@ const Dashboard = () => {
       .getAll()
       .then((initialComponents) => {
         setComponents(initialComponents);
+        setLoading(false);
       })
       .catch((error) => {
         if (isSessionExpired(error)) {
@@ -52,8 +53,6 @@ const Dashboard = () => {
         } else {
           setLoadError(true);
         }
-      })
-      .finally(() => {
         setLoading(false);
       });
   }, []);
@@ -113,19 +112,28 @@ const Dashboard = () => {
       <h2>Mi configuración</h2>
       <Notification message={message} type={messageType} />
 
-      <div className="total">
-        Total: <strong>{total} €</strong>
-      </div>
+      {components.length === 0 ? (
+        <p className="empty-message">
+          Todavía no has añadido ningún componente. Empieza por el procesador o la placa base.
+        </p>
+      ) : (
+        <section className="build-sheet">
+          <ComponentList components={components} onUpdate={updateComponent} onDelete={deleteComponent} />
+          {/* La línea de suma cierra la lista, como en un presupuesto */}
+          <div className="build-total">
+            <span>
+              {components.length} {components.length === 1 ? 'componente' : 'componentes'}
+            </span>
+            <span className="build-total-amount">
+              Total <strong>{total} €</strong>
+            </span>
+          </div>
+        </section>
+      )}
 
       <Togglable buttonLabel="Añadir componente" ref={createFormRef}>
         <ComponentForm onSubmit={addComponent} submitLabel="Añadir" />
       </Togglable>
-
-      {components.length === 0 ? (
-        <p>Todavía no has añadido ningún componente.</p>
-      ) : (
-        <ComponentList components={components} onUpdate={updateComponent} onDelete={deleteComponent} />
-      )}
     </div>
   );
 };

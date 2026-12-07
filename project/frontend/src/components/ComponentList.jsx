@@ -1,38 +1,48 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Togglable from './Togglable';
 import ComponentForm from './ComponentForm';
 
-// Cada fila tiene su propio ref para plegar su formulario de edición al guardar
+// Cada fila sabe si se está editando: el formulario se abre debajo, a todo lo ancho
 const ComponentItem = ({ component, onUpdate, onDelete }) => {
-  const editFormRef = useRef();
+  const [editing, setEditing] = useState(false);
 
   const handleUpdate = async (updatedData) => {
     const saved = await onUpdate(component.id, updatedData);
     if (saved) {
-      editFormRef.current.toggleVisibility();
+      setEditing(false);
     }
     return saved;
   };
 
   return (
-    <li className="component-item">
-      <div className="component-info">
-        <Link to={`/components/${component.id}`}>{component.name}</Link>
-        <span className="component-category">{component.category}</span>
-        <span>
-          {component.price} € x {component.quantity} = <strong>{component.price * component.quantity} €</strong>
-        </span>
+    <li className="component-row">
+      {/* A la izquierda qué es; a la derecha las cifras y los botones */}
+      <div className="component-line">
+        <div className="component-main">
+          <span className="component-category">{component.category}</span>
+          <Link className="component-name" to={`/components/${component.id}`}>
+            {component.name}
+          </Link>
+        </div>
+        <div className="component-figures">
+          <span className="component-price">
+            {component.price} € × {component.quantity}
+          </span>
+          <span className="component-subtotal">{component.price * component.quantity} €</span>
+          <div className="component-actions">
+            <button className="button-secondary" onClick={() => setEditing(!editing)}>
+              {editing ? 'Cancelar' : 'Editar'}
+            </button>
+            <button className="button-danger" onClick={() => onDelete(component)}>
+              Borrar
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="component-actions">
-        <Togglable buttonLabel="Editar" ref={editFormRef}>
-          <ComponentForm initialComponent={component} onSubmit={handleUpdate} submitLabel="Guardar" />
-        </Togglable>
-        <button className="delete-button" onClick={() => onDelete(component)}>
-          Borrar
-        </button>
-      </div>
+      {editing && (
+        <ComponentForm initialComponent={component} onSubmit={handleUpdate} submitLabel="Guardar" />
+      )}
     </li>
   );
 };

@@ -5,6 +5,8 @@ import componentService from '../services/components';
 import LoginPage from './LoginPage';
 import '../styles/dashboard.css';
 
+const SESSION_EXPIRED_MESSAGE = 'Tu sesión ha caducado, vuelve a iniciar sesión';
+
 const ComponentDetailContent = () => {
   const { id } = useParams();
   const { logout } = useContext(AuthContext);
@@ -18,21 +20,20 @@ const ComponentDetailContent = () => {
       .getById(id)
       .then((foundComponent) => {
         setComponent(foundComponent);
+        setLoading(false);
       })
       .catch((error) => {
         const status = error.response ? error.response.status : null;
 
         if (status === 401) {
           // El aviso lo enseña la LoginPage, que es lo que se ve al cerrar sesión
-          logout('Tu sesión ha caducado, vuelve a iniciar sesión');
+          logout(SESSION_EXPIRED_MESSAGE);
         } else if (status === 400 || status === 404) {
           // Un id inválido o de otro usuario se trata igual que uno que no existe
           setErrorMessage('No encontrado');
         } else {
           setErrorMessage('No se ha podido cargar el componente. Inténtalo más tarde.');
         }
-      })
-      .finally(() => {
         setLoading(false);
       });
   }, [id]);
@@ -45,21 +46,31 @@ const ComponentDetailContent = () => {
     return (
       <div className="component-detail">
         <p className="load-error">{errorMessage}</p>
-        <Link to="/">Volver</Link>
+        <Link to="/">Volver a mi configuración</Link>
       </div>
     );
   }
 
   return (
     <div className="component-detail">
+      <p className="detail-category">{component.category}</p>
       <h2>{component.name}</h2>
-      <p>Categoría: {component.category}</p>
-      <p>Precio: {component.price} €</p>
-      <p>Cantidad: {component.quantity}</p>
-      <p>
-        Subtotal: <strong>{component.price * component.quantity} €</strong>
-      </p>
-      <Link to="/">Volver</Link>
+      {/* Cada fila es un par nombre/valor, como en una ficha técnica */}
+      <ul className="detail-specs">
+        <li>
+          <span>Precio por unidad</span>
+          <span>{component.price} €</span>
+        </li>
+        <li>
+          <span>Unidades</span>
+          <span>{component.quantity}</span>
+        </li>
+        <li className="detail-subtotal">
+          <span>Subtotal</span>
+          <span>{component.price * component.quantity} €</span>
+        </li>
+      </ul>
+      <Link to="/">Volver a mi configuración</Link>
     </div>
   );
 };

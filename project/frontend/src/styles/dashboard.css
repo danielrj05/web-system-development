@@ -1,74 +1,217 @@
-.total {
-  margin: 15px 0;
-  padding: 15px;
-  border-radius: 4px;
-  background-color: #1f4e79;
-  color: white;
-  font-size: 1.3em;
+.dashboard h2 {
+  margin: 0 0 16px;
 }
 
-.component-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 10px 0;
-  padding: 15px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: white;
-}
-
-.component-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.component-list {
-  padding: 0;
-  list-style: none;
-}
-
-.component-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 15px;
-  margin-bottom: 10px;
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: white;
-}
-
-.component-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.component-category {
-  color: #666;
-  font-size: 0.9em;
-}
-
-.component-actions {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.delete-button {
-  background-color: #c0392b;
+.empty-message,
+.load-error {
+  margin: 24px 0;
 }
 
 .load-error {
   color: #c0392b;
 }
 
+/* La lista de piezas: un solo panel con filas, no una tarjeta por componente */
+.build-sheet {
+  margin-bottom: 20px;
+  padding: 8px;
+  border: 1px solid #dde2e7;
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.component-list {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+
+.component-row {
+  padding: 8px;
+}
+
+/* Si no cabe todo en una línea, las cifras y los botones bajan a la siguiente */
+.component-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* flex-wrap: en pantallas estrechas el nombre baja bajo la categoría y los botones bajo las cifras */
+.component-main,
+.component-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.component-category {
+  width: 184px;
+  color: #5b6b7a;
+  font-size: 0.9em;
+}
+
+.component-name {
+  color: #222;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.component-name:hover {
+  color: #1f4e79;
+  text-decoration: underline;
+}
+
+/* Anchos fijos para que precios y subtotales queden en columna */
+.component-price {
+  width: 96px;
+  color: #5b6b7a;
+  text-align: right;
+}
+
+.component-subtotal {
+  width: 80px;
+  padding-right: 8px;
+  font-weight: bold;
+  text-align: right;
+}
+
+/* Mismo ancho para "Editar" y "Cancelar": así la fila no se descuadra al abrirla */
+.component-actions button {
+  width: 76px;
+  margin-left: 8px;
+  padding: 4px 0;
+  font-size: 0.85em;
+}
+
+.button-secondary {
+  border: 1px solid #1f4e79;
+  background-color: #fff;
+  color: #1f4e79;
+}
+
+.button-danger {
+  border: 1px solid #c0392b;
+  background-color: #fff;
+  color: #c0392b;
+}
+
+.button-danger:hover {
+  background-color: #c0392b;
+  color: #fff;
+}
+
+/* La suma cierra la lista en una franja de otro color, como en un presupuesto */
+.build-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: 6px;
+  background-color: #f4f5f7;
+  color: #5b6b7a;
+}
+
+.build-total-amount strong {
+  margin-left: 12px;
+  color: #1f4e79;
+  font-size: 1.75em;
+}
+
+/* El mismo formulario sirve para crear (debajo de la lista) y para editar (dentro de una fila) */
+.component-form {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid #dde2e7;
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.component-row .component-form {
+  margin-bottom: 0;
+  background-color: #f4f5f7;
+}
+
+.form-fields {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.field-name,
+.field-category,
+.field-price,
+.field-quantity {
+  padding: 0 16px 12px 0;
+}
+
+.field-name {
+  width: 250px;
+}
+
+.field-category {
+  width: 200px;
+}
+
+.field-price,
+.field-quantity {
+  width: 120px;
+}
+
+/* Columna: el texto encima y el campo debajo, ocupando todo el ancho */
+.component-form label {
+  display: flex;
+  flex-direction: column;
+  color: #5b6b7a;
+  font-size: 0.9em;
+}
+
+.component-form input,
+.component-form select {
+  margin-top: 4px;
+  font-size: 1rem;
+}
+
+/* Ficha del componente */
 .component-detail {
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background-color: white;
+  padding: 24px;
+  border: 1px solid #dde2e7;
+  border-radius: 6px;
+  background-color: #fff;
+}
+
+.detail-category {
+  margin: 0 0 4px;
+  color: #5b6b7a;
+}
+
+.component-detail h2 {
+  margin: 0 0 20px;
+}
+
+.detail-specs {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style-type: none;
+  color: #5b6b7a;
+}
+
+/* Nombre a la izquierda y valor a la derecha, igual que las filas de la lista */
+.detail-specs li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+}
+
+.detail-subtotal {
+  border-radius: 6px;
+  background-color: #f4f5f7;
+  color: #1f4e79;
+  font-weight: bold;
+}
+
+.component-detail a {
+  color: #1f4e79;
 }
