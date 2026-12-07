@@ -27,7 +27,16 @@ Proyecto final de Web System Development, hecho por Daniel Rodríguez Jurado y G
 
 ## Cómo arrancarlo en local
 
-Hace falta tener instalado **Node.js** (versión 20.6 o superior, por `--env-file`) y **Docker**.
+Hace falta tener instalado **Node.js** (versión 20.6 o superior, por `--env-file`), **Docker** y **Git**.
+
+**0. Descargar el repositorio**
+
+```bash
+git clone https://github.com/danielrj05/web-system-development.git
+cd web-system-development
+```
+
+Los comandos de los pasos siguientes se escriben desde esta carpeta.
 
 **1. Arrancar PostgreSQL con Docker**
 
@@ -101,7 +110,31 @@ Lo que cambia entre los dos entornos está solo en los `.env`, nunca en el códi
 
 ## Esquema de la base de datos
 
-_Pendiente (Persona B, push 6): diagrama ER de `users` y `components`._
+Dos tablas relacionadas: cada componente pertenece a un usuario y un usuario puede tener muchos componentes (relación 1 a N). Las tablas se crean con [`backend/db/schema.sql`](backend/db/schema.sql) al hacer `npm run seed`.
+
+```
+┌────────────────────────────────┐           ┌────────────────────────────────┐
+│             users              │           │           components           │
+├────────────────────────────────┤           ├────────────────────────────────┤
+│ PK  id             serial      │──┐        │ PK  id             serial      │
+│     username       varchar(30) │  │        │     name           varchar(100)│
+│     name           varchar(100)│  │ 1    N │     category       varchar(50) │
+│     password_hash  text        │  │        │     price          integer     │
+│     created_at     timestamp   │  │        │     quantity       integer     │
+└────────────────────────────────┘  └───────<│ FK  user_id        integer     │
+                                             │     created_at     timestamp   │
+                                             └────────────────────────────────┘
+```
+
+| Restricción | Para qué sirve |
+| --- | --- |
+| `users.username` es `UNIQUE` | No puede haber dos usuarios con el mismo nombre |
+| `components.user_id` es `REFERENCES users(id)` | Un componente siempre pertenece a un usuario que existe |
+| `ON DELETE CASCADE` en `user_id` | Si se borra un usuario, se borran también sus componentes |
+| `NOT NULL` en todas las columnas salvo `created_at` | No se pueden guardar datos incompletos |
+| `quantity` tiene `DEFAULT 1` | Si no se indica la cantidad, se guarda 1 |
+
+La contraseña nunca se guarda tal cual: solo se guarda el hash que genera `bcrypt`. El precio se guarda en euros enteros (`integer`), así el total se suma sin errores de redondeo.
 
 ## Documentación de la API
 
@@ -202,4 +235,196 @@ curl -X POST http://localhost:3001/api/users/login \
 
 ### Componentes
 
-_Pendiente (Persona B, push 6): los 5 endpoints de `/api/components`._
+Las 5 rutas necesitan el token (ver [Errores de las rutas protegidas](#errores-de-las-rutas-protegidas)): sin él, todas responden `401`. Cada usuario solo puede ver, editar y borrar **sus** componentes; el `user_id` siempre se saca del token, nunca del cuerpo de la petición.
+
+Reglas de validación (las mismas en el backend con Zod y en el formulario del frontend):
+
+| Campo | Regla |
+| --- | --- |
+| `name` | Texto de 1 a 100 caracteres (sin contar los espacios del principio y del final) |
+| `category` | Texto de 1 a 50 caracteres |
+| `price` | Número entero de 1 a 100000 (euros) |
+| `quantity` | Número entero de 1 a 100 |
+
+El `id` de la URL tiene que ser un número entero positivo; si no (por ejemplo `/api/components/abc`), la respuesta es `400` con `{ "error": "invalid id" }`. Un componente de otro usuario responde `404`, igual que uno que no existe, para no dar pistas de qué ids existen.
+
+#### `GET /api/components`: listar mis componentes
+
+Respuesta `200 OK`, ordenados por `id`:
+
+```json
+[
+  {
+    "id": 1,
+    "name": "AMD Ryzen 5 7600",
+    "category": "Procesador",
+    "price": 190,
+    "quantity": 1,
+    "user_id": 1,
+    "created_at": "2026-12-07T16:53:24.968Z"
+  },
+  {
+    "id": 2,
+    "name": "MSI B650 Gaming Plus",
+    "category": "Placa base",
+    "price": 160,
+    "quantity": 1,
+    "user_id": 1,
+    "created_at": "2026-12-07T16:53:24.968Z"
+  }
+]
+```
+
+Si el usuario no tiene componentes, devuelve `[]`.
+
+#### `GET /api/components/:id`: ver un componente
+
+Respuesta `200 OK`:
+
+```json
+{
+  "id": 1,
+  "name": "AMD Ryzen 5 7600",
+  "category": "Procesador",
+  "price": 190,
+  "quantity": 1,
+  "user_id": 1,
+  "created_at": "2026-12-07T16:53:24.968Z"
+}
+```
+
+Errores:
+
+| Código | Cuándo | Respuesta |
+| --- | --- | --- |
+| `400` | El id no es un número entero positivo | `{ "error": "invalid id" }` |
+| `404` | No existe o es de otro usuario | `{ "error": "component not found" }` |
+
+#### `POST /api/components`: añadir un componente
+
+Petición:
+
+```json
+{
+  "name": "Noctua NH-D15",
+  "category": "Refrigeración",
+  "price": 110,
+  "quantity": 1
+}
+```
+
+Respuesta `201 Created`, con el `id` y el `user_id` que le ha puesto el servidor:
+
+```json
+{
+  "id": 9,
+  "name": "Noctua NH-D15",
+  "category": "Refrigeración",
+  "price": 110,
+  "quantity": 1,
+  "user_id": 1,
+  "created_at": "2026-12-07T16:57:15.105Z"
+}
+```
+
+Errores:
+
+| Código | Cuándo | Respuesta |
+| --- | --- | --- |
+| `400` | Algún campo falta o no cumple las reglas | Lista de problemas de Zod (ver ejemplo debajo) |
+| `400` | El cuerpo no es un JSON válido | `{ "error": "malformatted JSON" }` |
+
+Ejemplo de `400` al mandar un nombre de solo espacios y un precio con decimales:
+
+```json
+[
+  {
+    "origin": "string",
+    "code": "too_small",
+    "minimum": 1,
+    "inclusive": true,
+    "path": ["name"],
+    "message": "Too small: expected string to have >=1 characters"
+  },
+  {
+    "expected": "int",
+    "format": "safeint",
+    "code": "invalid_type",
+    "path": ["price"],
+    "message": "Invalid input: expected int, received number"
+  }
+]
+```
+
+#### `PUT /api/components/:id`: editar un componente
+
+Se mandan los 4 campos, aunque solo cambie uno. Petición:
+
+```json
+{
+  "name": "AMD Ryzen 5 7600",
+  "category": "Procesador",
+  "price": 180,
+  "quantity": 1
+}
+```
+
+Respuesta `200 OK`, con el componente ya actualizado:
+
+```json
+{
+  "id": 1,
+  "name": "AMD Ryzen 5 7600",
+  "category": "Procesador",
+  "price": 180,
+  "quantity": 1,
+  "user_id": 1,
+  "created_at": "2026-12-07T16:53:24.968Z"
+}
+```
+
+Errores:
+
+| Código | Cuándo | Respuesta |
+| --- | --- | --- |
+| `400` | El id no es un número entero positivo | `{ "error": "invalid id" }` |
+| `400` | Algún campo falta o no cumple las reglas | Lista de problemas de Zod |
+| `404` | No existe o es de otro usuario | `{ "error": "component not found" }` |
+
+#### `DELETE /api/components/:id`: borrar un componente
+
+Respuesta `204 No Content`, sin cuerpo.
+
+Errores:
+
+| Código | Cuándo | Respuesta |
+| --- | --- | --- |
+| `400` | El id no es un número entero positivo | `{ "error": "invalid id" }` |
+| `404` | No existe, es de otro usuario o ya se había borrado | `{ "error": "component not found" }` |
+
+#### Ejemplos con curl
+
+Primero se hace login (ver el ejemplo de [Autenticación](#ejemplos-con-curl)), se copia el `token` de la respuesta y se guarda en una variable para usarlo en cada petición:
+
+```bash
+TOKEN=pega_aqui_el_token
+
+curl http://localhost:3001/api/components \
+  -H "Authorization: Bearer $TOKEN"
+
+curl http://localhost:3001/api/components/1 \
+  -H "Authorization: Bearer $TOKEN"
+
+curl -X POST http://localhost:3001/api/components \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Noctua NH-D15","category":"Refrigeración","price":110,"quantity":1}'
+
+curl -X PUT http://localhost:3001/api/components/1 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"AMD Ryzen 5 7600","category":"Procesador","price":180,"quantity":1}'
+
+curl -X DELETE http://localhost:3001/api/components/1 \
+  -H "Authorization: Bearer $TOKEN"
+```
