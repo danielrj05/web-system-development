@@ -1,0 +1,74 @@
+.total {
+  margin: 15px 0;
+  padding: 15px;
+  border-radius: 4px;
+  background-color: #1f4e79;
+  color: white;
+  font-size: 1.3em;
+}
+
+.component-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.component-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.component-list {
+  padding: 0;
+  list-style: none;
+}
+
+.component-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 10px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.component-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.component-category {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.component-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.delete-button {
+  background-color: #c0392b;
+}
+
+.load-error {
+  color: #c0392b;
+}
+
+.component-detail {
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+}
