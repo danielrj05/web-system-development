@@ -1,0 +1,111 @@
+/* Estilos de la barra de navegación, las páginas de login y registro y la página de error */
+
+/* Barra de navegación: título a la izquierda y enlaces a la derecha con Flexbox */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #1f4e79;
+}
+
+.navbar h1 {
+  margin: 0;
+}
+
+/* El enlace del título hereda el color del h1 y no se subraya */
+.navbar h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+}
+
+.nav-links a,
+.nav-links span,
+.nav-links button {
+  margin-left: 15px;
+}
+
+.nav-links a {
+  color: #1f4e79;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+.nav-user {
+  color: #555;
+}
+
+/* Tarjeta blanca centrada para los formularios de login y registro */
+.auth-card {
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 25px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+}
+
+.auth-card h2 {
+  margin-top: 0;
+  color: #1f4e79;
+}
+
+.form-field {
+  margin-bottom: 15px;
+}
+
+.form-field label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.form-field input {
+  width: 100%;
+}
+
+/* Mensaje debajo de cada campo cuando no cumple las reglas */
+.field-error {
+  margin: 5px 0 0;
+  color: #c0392b;
+  font-size: 14px;
+}
+
+.field-hint {
+  margin: 5px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.auth-card button {
+  width: 100%;
+}
+
+.auth-footer {
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.auth-card a {
+  color: #1f4e79;
+}
+
+/* Página de error (404) */
+.error-page {
+  text-align: center;
+}
+
+.error-page h1 {
+  margin: 0;
+  font-size: 64px;
+}
